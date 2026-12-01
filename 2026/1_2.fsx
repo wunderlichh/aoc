@@ -125,4 +125,12 @@ let sumOfThreeLeastUsedIds =
     |> List.take 3
     |> List.fold (*) 1
 
+// verkürzte Form
+let sumOfThreeLeastUsedIds' =
+    input
+    |> List.groupBy id
+    |> List.sortBy (snd >> List.length)
+    |> List.take 3
+    |> List.fold (fun s (n, _) -> s * n) 1
+
 // val sumOfThreeLeastUsedIds: int = 317759715

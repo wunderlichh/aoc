@@ -106,10 +106,8 @@ let input =
 let sumOfThreeMostUsedIds =
     input
     |> List.groupBy id
-    |> List.map (fun g -> (fst g, (snd g |> List.length)))
-    |> List.sortByDescending snd
-    |> List.map fst
+    |> List.sortByDescending (snd >> List.length)
     |> List.take 3
-    |> List.fold (*) 1
+    |> List.fold (fun s (n, _) -> s * n) 1
 
 // val sumOfThreeMostUsedIds: int = 51261734
