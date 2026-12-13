@@ -207,59 +207,49 @@ type Square =
         PosBL: Pos
     }
 
-// Gibt an ob ein Square an Pos X,Y (Top Left) mit Breite W und Rotation R in Welt M existiert oder nicht.
-let isSq (m: char array array) (y: int) (x: int) (w: int) (r: int) =
+let squares =
+    [
+        for y = 0 to m.Length - 1 do
+            for x = 0 to m.Length - 1 do
+                for w = 2 to m.Length - 1 do
+                    for r = 0 to m.Length - 1 do
 
-    let tlY = y
-    let tlX = x + r
+                        // Gibt an ob ein Square an Pos X,Y (Top Left) mit Breite W und Rotation R in Welt M existiert oder nicht.
 
-    let trY = y + r
-    let trX = x + w - 1
+                        let tlY = y
+                        let tlX = x + r
 
-    let brY = y + w - 1
-    let brX = x + w - 1 - r
+                        let trY = y + r
+                        let trX = x + w - 1
 
-    let blY = y + w - 1 - r
-    let blX = x
+                        let brY = y + w - 1
+                        let brX = x + w - 1 - r
 
+                        let blY = y + w - 1 - r
+                        let blX = x
 
-    let s =
-        tlY < m.Length
-        && tlY >= 0
-        && tlX < m.Length
-        && tlX >= 0
-        && trY < m.Length
-        && trY >= 0
-        && trX < m.Length
-        && trX >= 0
-        && blY < m.Length
-        && blY >= 0
-        && blX < m.Length
-        && blX >= 0
-        && brY < m.Length
-        && brY >= 0
-        && brX < m.Length
-        && brX >= 0
-        && m[tlY][tlX] = '#'
-        && m[trY][trX] = '#'
-        && m[blY][blX] = '#'
-        && m[brY][brX] = '#'
+                        let posInRange =
+                            [ tlY; tlX; trY; trX; brY; brX; blY; blX ]
+                            |> List.forall (fun p -> p >= 0 && p < m.Length)
 
-    if s then
-        //printfn "%A,%A W%A R%A -> %A,%A - %A,%A | %A,%A - %A,%A" y x w r tlY tlX trY trX blY blX brY brX
-
-        Some
-            {
-                Origin = { Y = y; X = x }
-                Width = w
-                Rotation = r
-                PosTL = { Y = tlY; X = tlX }
-                PosTR = { Y = trY; X = trX }
-                PosBR = { Y = brY; X = brX }
-                PosBL = { Y = blY; X = blX }
-            }
-    else
-        None
+                        if
+                            posInRange
+                            && m[tlY][tlX] = '#'
+                            && m[trY][trX] = '#'
+                            && m[blY][blX] = '#'
+                            && m[brY][brX] = '#'
+                        then
+                            yield
+                                {
+                                    Origin = { Y = y; X = x }
+                                    Width = w
+                                    Rotation = r
+                                    PosTL = { Y = tlY; X = tlX }
+                                    PosTR = { Y = trY; X = trX }
+                                    PosBR = { Y = brY; X = brX }
+                                    PosBL = { Y = blY; X = blX }
+                                }
+    ]
 
 let isSameSq (s1: Square) (s2: Square) =
     [ s1.PosTL; s1.PosTR; s1.PosBL; s1.PosBR ]
@@ -268,36 +258,6 @@ let isSameSq (s1: Square) (s2: Square) =
     |> List.length
         =
         4
-
-
-let mutable squares: Square list = []
-
-for y = 0 to m.Length do
-    for x = 0 to m.Length do
-        for w = 2 to m.Length do
-            for r = 0 to m.Length do
-                match isSq m y x w r with
-                | Some s -> squares <- squares @ [ s ]
-                | None -> ()
-
-
-let printSquares squares =
-    squares
-    |> List.iter (fun s ->
-        printfn
-            "%d,%d W%d R%d -- %d,%d - %d,%d | %d,%d - %d,%d"
-            s.Origin.Y
-            s.Origin.X
-            s.Width
-            s.Rotation
-            s.PosTL.Y
-            s.PosTL.X
-            s.PosTR.Y
-            s.PosTR.X
-            s.PosBL.Y
-            s.PosBL.X
-            s.PosBR.Y
-            s.PosBR.X)
 
 let filteredSquares =
     squares
@@ -309,5 +269,6 @@ let filteredSquares =
                 state @ [ s ])
         []
 
-printSquares filteredSquares
 let answer = filteredSquares.Length
+
+// val answer: int = 1369
