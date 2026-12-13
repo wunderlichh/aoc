@@ -116,7 +116,7 @@ let input = System.IO.File.ReadAllText "2026/3_1.txt"
 
 let inputLEN = input.ReplaceLineEndings()
 
-let dim = inputLEN.IndexOf(Environment.NewLine)
+let dim = inputLEN.IndexOf Environment.NewLine
 
 let inputFlat = inputLEN.Replace(Environment.NewLine, "")
 
@@ -129,10 +129,6 @@ let p2to1 p = { N = p.X + p.Y * dim }
 
 // Translates a 1d position into a 2d position
 let p1to2 p = { X = p.N % dim; Y = p.N / dim }
-
-// let getRow p =
-//     let p' = p2to1 { p with X = 0 }
-//     inputFlat.Substring(p'.N, dim)
 
 let getCandidates (p: Pos1) =
     if inputFlat[p.N] <> '#' then
